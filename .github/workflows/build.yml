@@ -1,0 +1,43 @@
+
+name: Build FRYdevMaps APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FRYdevMaps-AndroidStudio.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -q FRYdevMaps-AndroidStudio.zip -d .
+          ls -la FRYdevMaps
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        working-directory: FRYdevMaps
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FRYdevMaps-APK
+          path: FRYdevMaps/app/build/outputs/apk/debug/app-debug.apk
